@@ -55,15 +55,7 @@ Minecraft 26.3 的 Fabric 客户端模组，用于记录村民交易、比较商
 
 ### GitHub 自动发布
 
-发布流程复用同目录 ElytraPlus / WorldSafe 的版本变更检测与构建后发布逻辑，配置位于 `.github/workflows/build-and-release.yml`。
-
-1. 修改 `gradle.properties` 中的 `mod_version`（例如 `1.0.0` → `1.0.1`），提交并推送到 `main`。
-2. GitHub Actions 比较本次推送前后的版本；只有版本变化才发布，仅修改依赖版本不会发布。
-3. 使用 Java 25 执行 `./gradlew --no-daemon clean build`，通过 JUnit 和 Fabric JAR 校验后，自动创建 `v<版本号>` 标签与 Release，上传可安装 JAR 和 SHA-256 文件，自动生成更新说明。
-
-首次发布当前 `1.0.0` 时，可在 GitHub 的 Actions → Build and Release VillagerVerdict → Run workflow 中选择 `main` 手动运行，无需先改版本或手动打标签。流程使用内置 `GITHUB_TOKEN`，无需额外配置个人令牌。仓库需启用 Actions 且允许工作流写入仓库内容。已有同名标签会报错停止，不覆盖已发布版本；失败且尚未创建标签时可重跑。
-
-支持 `1.1.0-beta.1` 等预发布版本，自动标记为 Pre-release 且不设为 Latest。仅允许从 `main` 发布。此流程不自动上传 Modrinth/CurseForge，也不运行图形客户端集成测试；涉及界面、Mixin 或客户端行为的改动，发布前仍应按项目要求运行 `./gradlew runClientGameTest`。
+在 Actions 中选择 **Prepare CalVer release**，按[发布手册](docs/RELEASING.md)生成北京时间日期版本。Java 25 构建、JUnit、JAR 内容与 SHA-256 校验通过后才上传客户端 JAR 和校验文件。不自动上传 Modrinth 或 CurseForge。涉及客户端行为时仍须运行客户端集成测试。
 
 ### 本地数据与构建
 

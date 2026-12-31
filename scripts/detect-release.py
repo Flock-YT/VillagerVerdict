@@ -18,6 +18,11 @@ def property_value(text, name):
 
 
 def validate_version(version):
+    if re.match(r"[0-9]{4}\.", version):
+        from calver import parse
+        parse("v" + version)
+        return version
+    # Historical fixtures remain readable. New releases also pass the CalVer gate.
     if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?", version):
         raise ValueError("Expected a release version such as 1.0.0 or 1.1.0-beta.1")
     return version

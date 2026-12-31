@@ -7,13 +7,15 @@ artifact_directory="${2:?Missing artifact directory}"
 artifact="${3:?Missing artifact filename}"
 expected_sha256="${4:?Missing build SHA-256}"
 
-if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]] ||
+if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]] ||
    [[ ! "$artifact" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*\.jar$ ]] ||
    [[ ! "$expected_sha256" =~ ^[0-9a-f]{64}$ ]]; then
   echo "Invalid release metadata." >&2
   exit 1
 fi
 
+root="$(cd "$(dirname "$0")/.." && pwd)"
+notes="$root/changelog/$version.md"
 cd "$artifact_directory"
 shasum -a 256 -c "$artifact.sha256"
 actual_sha256="$(shasum -a 256 "$artifact")"
@@ -37,8 +39,10 @@ fi
 
 release_args=(release create "v$version" "$artifact" "$artifact.sha256"
   --target "${GITHUB_SHA:?Missing release commit SHA}"
-  --title "VillagerVerdict v$version" --generate-notes)
+  --title "VillagerVerdict v$version" --notes-file "$notes")
 if [[ "$version" == *-* ]]; then
   release_args+=(--prerelease --latest=false)
+else
+  release_args+=(--latest)
 fi
 gh "${release_args[@]}"
